@@ -22,7 +22,6 @@ section>h2{font-size:18px;border-bottom:2px solid var(--accent);padding-bottom:6
 .btn:disabled{opacity:.5;cursor:default}
 .btn-main{background:var(--accent);color:#fff;font-size:16px;padding:10px 18px;margin-top:8px}
 .tf button{min-width:64px;margin-left:6px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:15px}
-.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:15px;margin:4px 0}
 select,input[type=text]{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;max-width:100%}
 select{min-width:240px}
 input[type=text]{width:240px}
@@ -32,12 +31,13 @@ input[type=text]{width:240px}
 .fix{color:var(--ok);font-size:14px;font-weight:600}
 .exp{margin-top:10px;padding:10px;background:#fffbeb;border-radius:8px;font-size:14px}
 .hint{color:var(--muted);font-size:13px}
+.score{font-weight:700;color:var(--accent);margin-top:8px}
 @media (max-width:600px){.row{flex-direction:column;align-items:flex-start}select{min-width:0;width:100%}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Luyện thi V-SAT · Tiếng Anh (tổng 180 điểm)</h1>
+  <h1>Luyện thi V-SAT · Tiếng Anh (tối đa 120 điểm)</h1>
   <div><span id="timer">60:00</span><button id="submitBtn" class="btn">Nộp bài</button></div>
 </header>
 
@@ -45,222 +45,224 @@ input[type=text]{width:240px}
   <div id="result" class="card" hidden></div>
 
   <section>
-    <h2>Phần 1: Đúng / Sai (9 đoạn × 4 ý · 45 điểm)</h2>
-    <p class="note">Mỗi ý đúng được 1,25 điểm.</p>
+    <h2>Phần 1: Đúng / Sai (9 thông báo × 4 ý · tối đa 54 điểm)</h2>
+    <p class="note">Chấm theo số ý đúng trong mỗi thông báo: 1 → 1, 2 → 2, 3 → 3, 4 → 6 điểm. Sai không trừ.</p>
     <div id="p1"></div>
   </section>
 
   <section>
-    <h2>Phần 2: Đọc hiểu (6 câu · 30 điểm)</h2>
-    <p class="note">Đọc đoạn văn rồi chọn Yes/No (suy luận) hoặc True/False. Mỗi câu đúng được 5 điểm.</p>
+    <h2>Phần 2: Đọc hiểu (4 ý · tối đa 6 điểm)</h2>
+    <p class="note">Đọc đoạn văn rồi chọn True/False cho từng ý. Chấm: 1 → 1, 2 → 2, 3 → 3, 4 → 6 điểm.</p>
     <div id="pr"></div>
   </section>
 
   <section>
-    <h2>Phần 3: Trắc nghiệm 4 lựa chọn (6 câu · 30 điểm)</h2>
-    <p class="note">Mỗi câu đúng được 5 điểm.</p>
-    <div id="p2"></div>
-  </section>
-
-  <section>
-    <h2>Phần 4: Ghép đôi (5 bộ × 4 cặp · 30 điểm)</h2>
-    <p class="note">Mỗi cặp đúng được 1,5 điểm.</p>
+    <h2>Phần 3: Ghép đôi (5 bộ × 4 cặp · tối đa 30 điểm)</h2>
+    <p class="note">Mỗi bộ có 4 vế trái và 5 vế phải (1 vế nhiễu). Chấm theo số cặp đúng: 1 → 1, 2 → 2, 3 → 3, 4 → 6 điểm.</p>
     <div id="p3"></div>
   </section>
 
   <section>
-    <h2>Phần 5: Điền từ (5 câu · 45 điểm)</h2>
-    <p class="note">Viết đúng chính tả, số ít/số nhiều và dạng từ. Mỗi câu đúng được 9 điểm.</p>
+    <h2>Phần 4: Điền từ (5 câu · tối đa 30 điểm)</h2>
+    <p class="note">Điền đúng dạng từ. Mỗi câu đúng được 6 điểm.</p>
     <div id="p4"></div>
   </section>
 </main>
 
 <script>
 /* ===================== CẤU HÌNH ===================== */
-const COUNT = {tf: 9, mcq: 6, match: 5, fill: 5};
-const PTS   = {tf: 1.25, read: 5, mcq: 5, match: 1.5, fill: 9};
+const SCALE = [0, 1, 2, 3, 6];   // số ý đúng → điểm
+const PTS_FILL = 6;
 
-/* ===================== ĐOẠN ĐỌC HIỂU (tự soạn) ===================== */
-const READ_PASSAGE = `Nguyen Van Hung has made bamboo baskets in the village of Tan Lap for more than thirty years. He learned the craft from his grandfather, who taught him that a good basket should last for decades. For most of his life, the village's baskets were sold at the weekly market and to farmers who needed them for carrying rice and vegetables.
+/* ===================== DỮ LIỆU NGUỒN ===================== */
+const WEEKDAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const TIMES    = ["5 p.m.","6 p.m.","7 p.m.","8 p.m."];
+const ROOMS    = ["Room 3","Room 5","the main hall","the library"];
+const NAMES    = ["Hung","Minh","Tuan","Dung"];
+const CRAFTS   = ["bamboo baskets","clay pots","wooden toys","silk scarves"];
+const PLACES   = ["Tan Lap","Bat Trang","Dong Ky","Van Phuc"];
+const GYMS     = ["Riverside Gym","Lakeside Gym","Hilltop Gym"];
+const SHOPS    = ["Sunny Bike Rental","Green Bike Hire","City Cycle Shop"];
+const ITEMS    = ["vegetables","bread","coffee"];
 
-Over the past five years, however, things have changed. Cheap plastic containers now arrive from factories in the city, and many families no longer buy baskets at all. Hung noticed that his sales fell by almost half in 2023. At first, he refused to change his methods. He believed that customers would eventually return to traditional products, and he did not want to lower the quality of his work.
-
-His daughter, Linh, studied graphic design in Hanoi before returning home. She suggested selling baskets online and photographing them in the village, where the morning light and bamboo fields make a striking background. Hung was skeptical. He had never used a smartphone for anything beyond phone calls. Still, he agreed to try, and Linh spent several weekends teaching him how to take pictures and reply to messages.
-
-The results were slower than expected. Some customers wanted discounts that Hung could not afford, and a few complained that delivery took too long. However, he now sells to buyers in three cities, and he has started making smaller baskets for decorating homes. Linh says the business is still fragile, but it is no longer shrinking.
-
-Hung admits that he misses the busy market mornings. Yet he has come to see that his craft can survive only if people understand why it matters. "The basket is not just a container," he says. "It is a record of how my family has worked for a hundred years."`;
-
-const READ = [
-  {type: "yn", stmt: "Hung is likely to stop making traditional baskets in the near future.", a: false,
-   exp: "Bài nói Hung vẫn làm giỏ, còn làm thêm giỏ nhỏ để trang trí và bán cho khách ở ba thành phố. Không có dấu hiệu ông sẽ ngừng."},
-  {type: "yn", stmt: "In the past, most of Hung's customers bought baskets to use on farms.", a: true,
-   exp: "Đoạn 1 nói giỏ được bán cho nông dân để đựng gạo và rau. Đây là suy luận từ thông tin đó."},
-  {type: "tf", stmt: "The word 'skeptical' in paragraph 3 means 'eager to accept'.", a: false,
-   exp: "Skeptical nghĩa là hoài nghi, nghi ngờ. 'Eager to accept' (háo hức chấp nhận) là nghĩa ngược lại."},
-  {type: "tf", stmt: "The word 'fragile' in paragraph 4 means 'weak and easily damaged'.", a: true,
-   exp: "Fragile nghĩa là mong manh, dễ tổn thương. Trong ngữ cảnh, việc kinh doanh vẫn còn yếu, chưa vững."},
-  {type: "tf", stmt: "Hung's sales dropped by nearly half in 2023 (paragraph 2).", a: true,
-   exp: "Đoạn 2 nói doanh số giảm gần một nửa vào năm 2023."},
-  {type: "tf", stmt: "Linh's online business has already made the family financially secure (paragraph 4).", a: false,
-   exp: "Đoạn 4 nói việc kinh doanh vẫn còn mong manh, chưa ổn định về tài chính."}
-];
-
-/* ===================== NGÂN HÀNG CÂU HỎI ===================== */
-const BANK = {
-  tf: [
-    {passage: `Riverside Gym will be closed for maintenance from Monday 3 March to Friday 7 March. It will reopen on Saturday 8 March. Members can use the swimming pool during this time at no extra cost.`,
-     items: [["The gym is closed for maintenance for five days.", true], ["The gym reopens on Monday 10 March.", false], ["Members can use the pool during the closure.", true], ["Members must pay extra to use the pool during the closure.", false]],
-     exp: "Thứ Hai 3 đến thứ Sáu 7 tháng 3 là 5 ngày. Phòng gym mở lại thứ Bảy 8/3. Hội viên dùng bể bơi miễn phí."},
-    {passage: `Sunny Bike Rental: Hire a bike for only 5 dollars an hour. Helmets are free with every rental. Bikes must be returned to the shop by 6 p.m. Reservations are required on weekends.`,
-     items: [["Bikes cost five dollars per hour.", true], ["Helmets must be paid for separately.", false], ["Bikes must be returned before 6 p.m.", true], ["Weekend reservations are not necessary.", false]],
-     exp: "Mũ bảo hiểm miễn phí. Cuối tuần bắt buộc đặt trước."},
-    {passage: `The city council announced that the new bus line 12 will start operating on 1 May. The route will connect the airport with the central train station. Trips will take about 40 minutes.`,
-     items: [["Line 12 starts operating on 1 May.", true], ["The route connects the airport to the stadium.", false], ["A trip takes about 40 minutes.", true], ["The council has cancelled the project.", false]],
-     exp: "Tuyến nối sân bay với ga trung tâm. Hội đồng thông báo tuyến sẽ chạy, không hủy."},
-    {passage: `Tom: "Can you help me with my presentation tomorrow?"
-Lan: "Sure, but I can only stay until 8 p.m. because I have a piano lesson tonight."
-Tom: "No problem. Could we meet at the library?"
-Lan: "Yes, let's meet at 6 p.m."`,
-     items: [["Lan can stay with Tom until 8 p.m.", true], ["Tom's presentation is tonight.", false], ["Lan suggested meeting at the library.", false], ["They plan to meet at 6 p.m.", true]],
-     exp: "Bài thuyết trình là ngày mai. Tom là người đề xuất thư viện."},
-    {passage: `Please do not feed the animals at the zoo. Food for the animals is sold at the gate for 2 dollars. Flash photography is not allowed in the reptile house.`,
-     items: [["Visitors may feed the animals if they buy food at the gate.", false], ["Animal food costs two dollars at the gate.", true], ["Flash photography is not allowed in the reptile house.", true], ["Visitors may use flash everywhere in the zoo.", false]],
-     exp: "Cấm cho ăn thú dù đã mua thức ăn. Chỉ cấm flash trong nhà bò sát."},
-    {passage: `Many students now study online. Experts say this method gives flexibility, but students often feel lonely and need strong self-discipline. Schools are therefore adding weekly video meetings to help students stay connected.`,
-     items: [["Experts say online study gives students flexibility.", true], ["Online students never feel lonely.", false], ["Schools have stopped holding video meetings.", false], ["Weekly video meetings are being added to help students stay connected.", true]],
-     exp: "Bài nói sinh viên online 'often feel lonely' nên ý 'never' sai. Trường đang thêm họp video, không phải dừng."},
-    {passage: `Fresh Market Opening Sale! Get 20% off all vegetables until Sunday 15 June. Fruit is not included in the discount. Bring this flyer to receive a free shopping bag.`,
-     items: [["Vegetables are 20% off until Sunday 15 June.", true], ["Fruit is included in the discount.", false], ["Customers must pay for a shopping bag.", false], ["A free shopping bag is given when the flyer is shown.", true]],
-     exp: "Giảm giá chỉ áp dụng cho rau củ. Túi miễn phí khi mang tờ rơi."},
-    {passage: `Hi everyone, the team meeting has moved from Thursday to Friday at 10 a.m. because the manager will be travelling on Thursday. Please bring your updated reports.`,
-     items: [["The team meeting is on Friday.", true], ["The meeting starts at 10 a.m.", true], ["The manager will travel on Friday.", false], ["Team members should bring their updated reports.", true]],
-     exp: "Quản lý đi công tác vào thứ Năm, nên họp dời sang thứ Sáu."},
-    {passage: `Mai's grandmother lives in a small village near the river. Every summer, Mai visits her and helps harvest rice. She says the village has changed a lot, but the river still looks the same.`,
-     items: [["Mai visits her grandmother every summer.", true], ["Mai lives with her grandmother in the village.", false], ["Mai helps to harvest rice.", true], ["The river has changed a lot over the years.", false]],
-     exp: "Mai chỉ đến thăm vào mùa hè. Con sông vẫn y như cũ."},
-    {passage: `Lakeside Library will extend its opening hours during the exam period. From 1 to 20 June, the library will open at 7 a.m. and close at 11 p.m. Students must show a valid student card at the entrance.`,
-     items: [["The library opens earlier than usual during the exam period.", true], ["The library closes at 9 p.m. during the exam period.", false], ["Students need a student card to enter.", true], ["The extended hours apply for the whole month of June.", false]],
-     exp: "Thư viện mở đến 1 đến 20 tháng 6, không phải cả tháng."},
-    {passage: `Green Valley Cinema is offering a special deal on Wednesdays. Tickets cost 6 dollars before noon, and popcorn is included at no extra charge. The deal is not available on public holidays.`,
-     items: [["Tickets are cheaper on Wednesdays before noon.", true], ["Popcorn costs extra with the Wednesday deal.", false], ["The deal can be used on public holidays.", false], ["Tickets cost 6 dollars before noon on Wednesdays.", true]],
-     exp: "Popcorn được tặng kèm miễn phí. Ưu đãi không áp dụng vào ngày lễ."},
-    {passage: `The school canteen has introduced healthier options this term. Fried food has been reduced to once a week, and fresh fruit is now served every day. Students who bring their own lunch may use the microwave in the staff room.`,
-     items: [["Fried food is served once a week in the canteen.", true], ["Fresh fruit is served only on Fridays.", false], ["Students can use the staff room microwave if they bring lunch.", true], ["The canteen has stopped serving healthy food.", false]],
-     exp: "Trái cây được phục vụ mỗi ngày. Căng-tin đang tăng lựa chọn lành mạnh."}
-  ],
-
-  mcq: [
-    {q: "She wishes she ____ more careful when she was driving last night.", opts: ["was", "had been", "were", "would be"], a: 1, exp: "Ước về quá khứ dùng 'wish + past perfect': had been."},
-    {q: "'Ambiguous' is closest in meaning to:", opts: ["clear", "unclear", "simple", "important"], a: 1, exp: "Ambiguous = có nhiều nghĩa, mơ hồ, gần nghĩa nhất với unclear."},
-    {q: "Everyone in the team ____ responsible for keeping the workspace clean.", opts: ["are", "is", "were", "have been"], a: 1, exp: "'Everyone' là chủ ngữ số ít nên động từ là is."},
-    {q: "A: Would you mind closing the window?\nB: ____", opts: ["Not at all.", "Yes, I'd like it.", "I don't know.", "Never mind."], a: 0, exp: "Đáp lại lời đề nghị lịch sự bằng 'Not at all.'"},
-    {q: "The company decided to ____ its operations in Asia to reduce costs.", opts: ["expand", "scale back", "invest", "launch"], a: 1, exp: "Cắt giảm chi phí thì phải thu hẹp (scale back)."},
-    {q: "Which sentence means the same as 'It is a pity that I can't come.'?", opts: ["I wish I could come.", "I wish I can come.", "I could come.", "I'm wishing to come."], a: 0, exp: "'I wish I could come' diễn tả tiếc nuối giống câu gốc."},
-    {q: "By the time we arrived, the film ____.", opts: ["already started", "had already started", "has already started", "was already starting"], a: 1, exp: "Hành động xảy ra trước một mốc quá khứ dùng quá khứ hoàn thành."},
-    {q: "Not only ____ the exam, but she also got the highest score.", opts: ["she passed", "did she pass", "she did pass", "passed she"], a: 1, exp: "Not only đứng đầu câu cần đảo ngữ: did she pass."},
-    {q: "If I ____ you, I would apologise immediately.", opts: ["am", "was", "were", "be"], a: 2, exp: "Câu điều kiện loại 2 dùng 'were' cho mọi ngôi."},
-    {q: "The report, along with the charts, ____ on the manager's desk.", opts: ["are", "is", "were", "have been"], a: 1, exp: "Chủ ngữ chính là 'The report', nên động từ số ít is."},
-    {q: "I'm looking forward to ____ from you soon.", opts: ["hear", "hearing", "heard", "to hear"], a: 1, exp: "Look forward to + V-ing."},
-    {q: "She is the only one of the students who ____ the answer.", opts: ["know", "knows", "known", "knowing"], a: 1, exp: "'One of the students who...' đi với động từ số ít: knows."},
-    {q: "Despite ____ tired, he finished the marathon.", opts: ["being", "be", "to be", "been"], a: 0, exp: "Despite + V-ing (being tired)."},
-    {q: "The new policy is designed to ____ the number of accidents on the road.", opts: ["reduce", "increase", "invent", "permit"], a: 0, exp: "Chính sách nhằm giảm số tai nạn, nên chọn reduce."},
-    {q: "Hardly ____ the house when the phone rang.", opts: ["I had left", "had I left", "I left", "did I leave"], a: 1, exp: "Hardly đứng đầu câu cần đảo ngữ với had: had I left."},
-    {q: "The software ____ updated every month to fix bugs.", opts: ["is", "is being", "has", "does"], a: 0, exp: "Bị động hiện tại đơn: is updated."},
-    {q: "'Reliable' is the opposite of:", opts: ["trustworthy", "dependable", "unpredictable", "careful"], a: 2, exp: "Reliable = đáng tin cậy, trái nghĩa với unpredictable (khó đoán)."},
-    {q: "Mark: 'Sorry I'm late.' Anna: '____'", opts: ["That's all right.", "You're welcome.", "Congratulations.", "Good luck."], a: 0, exp: "Đáp lại lời xin lỗi là 'That's all right' hoặc 'No problem'."}
-  ],
-
-  match: [
-    {title: "Nối câu hỏi với câu trả lời",
-     left: ["Where is the nearest bank?", "How much is this jacket?", "Can I speak to the manager?", "What time does the train leave?"],
-     right: ["It's fifty dollars.", "Just around the corner on Lee Street.", "Please hold, I'll transfer you.", "At half past nine.", "Sorry, the market is closed today."],
-     ans: [1, 0, 2, 3]},
-    {title: "Nối từ với định nghĩa",
-     left: ["reluctant", "fragile", "ambitious", "generous"],
-     right: ["easily broken or damaged", "willing to give or share", "having a strong desire to succeed", "unwilling to do something", "very loud"],
-     ans: [3, 0, 2, 1]},
-    {title: "Nối mệnh đề điều kiện",
-     left: ["If you heat ice,", "If you study hard,", "Unless you hurry,", "As long as you have a ticket,"],
-     right: ["you will pass the exam.", "you will miss the bus.", "it melts.", "you can enter the concert.", "the plants will die."],
-     ans: [2, 0, 1, 3]},
-    {title: "Nối mệnh đề quan hệ",
-     left: ["The woman who lives next door", "The book that I borrowed", "The city where I was born", "The students whose projects won"],
-     right: ["is a famous painter.", "is due back tomorrow.", "has a very old market.", "were awarded prizes.", "has been very helpful."],
-     ans: [4, 1, 2, 3]},
-    {title: "Nối nhu cầu với lời khuyên",
-     left: ["I want to save money for a trip.", "My phone battery dies too fast.", "I have an interview next week.", "I feel anxious before exams."],
-     right: ["Make a budget and track your spending.", "Turn off background apps to save battery.", "Practise answering questions out loud.", "Take a short walk and breathe deeply.", "Book cheaper tickets early."],
-     ans: [0, 1, 2, 3]},
-    {title: "Nối câu với chức năng giao tiếp",
-     left: ["Could you tell me the way to the station?", "I'm sorry I forgot your birthday.", "Shall we meet at seven?", "Congratulations on your promotion!"],
-     right: ["Making a suggestion", "Asking for directions", "Apologising", "Congratulating someone", "Making a complaint"],
-     ans: [1, 2, 0, 3]},
-    {title: "Nối động từ với danh từ đi kèm",
-     left: ["make", "take", "do", "keep"],
-     right: ["a promise", "a photo", "homework", "a decision", "a diary"],
-     ans: [3, 1, 2, 4]},
-    {title: "Nối tiêu đề với đoạn văn",
-     left: ["Benefits of cycling to work", "Tips for saving energy at home", "History of the local market", "How to learn a new language"],
-     right: ["Turning off lights and unplugging devices can cut electricity bills.", "Riding a bike improves health and reduces traffic.", "The market was founded in 1890 by local farmers.", "Practise a little every day and listen to native speakers.", "Tourists often visit the old town in spring."],
-     ans: [1, 0, 2, 3]},
-    {title: "Nối trạng từ với nghĩa",
-     left: ["barely", "usually", "eventually", "rarely"],
-     right: ["in the end, after a long time", "almost not at all", "not often", "generally, as a rule", "very quickly"],
-     ans: [1, 3, 0, 2]},
-    {title: "Nối thành ngữ với nghĩa",
-     left: ["break the ice", "hit the books", "under the weather", "piece of cake"],
-     right: ["feel slightly ill", "something very easy", "start a conversation in an awkward situation", "study hard", "spend a lot of money"],
-     ans: [2, 3, 0, 1]}
-  ],
-
-  fill: [
-    {q: "The company's new ____ of solar panels has doubled this year.", hint: "PRODUCE", ans: ["production"], exp: "Sau 'new' và trước 'of' cần danh từ: production."},
-    {q: "Hanoi is famous for its ____ lakes and tree-lined streets.", hint: "BEAUTY", ans: ["beautiful"], exp: "Trước danh từ 'lakes' cần tính từ: beautiful."},
-    {q: "The workers ____ the new bridge in 2024.", hint: "BUILD", ans: ["built"], exp: "Quá khứ của build là built."},
-    {q: "Many ____ enjoy visiting the aquarium on weekends.", hint: "CHILD", ans: ["children"], exp: "Số nhiều bất quy tắc của child là children."},
-    {q: "The price of petrol has ____ sharply this month.", hint: "RISE", ans: ["risen"], exp: "Hiện tại hoàn thành cần quá khứ phân từ: has risen."},
-    {q: "She gave a ____ speech that impressed everyone in the room.", hint: "PERSUADE", ans: ["persuasive"], exp: "Sau mạo từ 'a' và trước danh từ 'speech' cần tính từ: persuasive."},
-    {q: "The hotel staff were very ____ when we arrived late at night.", hint: "HELP", ans: ["helpful"], exp: "Sau 'were very' cần tính từ: helpful."},
-    {q: "The ____ of the project was delayed by heavy rain.", hint: "COMPLETE", ans: ["completion"], exp: "Sau 'the' cần danh từ: completion (sự hoàn thành)."},
-    {q: "Several ____ were found in the old library's basement.", hint: "MANUSCRIPT", ans: ["manuscripts"], exp: "Sau 'several' cần danh từ số nhiều: manuscripts."},
-    {q: "He has been ____ for the job since last March.", hint: "EMPLOY", ans: ["employed"], exp: "Hiện tại hoàn thành bị động: has been employed."},
-    {q: "The teacher asked the students to ____ their answers carefully.", hint: "CHECK", ans: ["check"], exp: "Sau 'to' cần động từ nguyên mẫu: check."},
-    {q: "Her ____ to the charity helped hundreds of families.", hint: "DONATE", ans: ["donation"], exp: "Sau tính từ sở hữu 'Her' cần danh từ: donation."}
-  ]
-};
-
-/* ===================== TRẠNG THÁI ===================== */
-let lastIds = {tf: [], mcq: [], match: [], fill: []};
-let A = null;
-let tickId = null;
-
-const $ = id => document.getElementById(id);
-const LET = i => String.fromCharCode(65 + i);
-const lower = i => String.fromCharCode(97 + i);
-const norm = s => (s || "").trim().toLowerCase().replace(/\s+/g, " ");
-const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-function pickIds(type) {
-  const all = BANK[type].map((_, i) => i);
-  const prev = new Set(lastIds[type]);
-  const fresh = shuffle(all.filter(i => !prev.has(i)));
-  const old = shuffle(all.filter(i => prev.has(i)));
-  return fresh.concat(old).slice(0, COUNT[type]);
+/* ===================== KHUÔN ĐÚNG/SAI (đáp án do code tính) ===================== */
+// Mỗi khuôn trả về đoạn thông báo và 4 "fact": giá trị thật, tập giá trị có thể, câu phát biểu theo giá trị.
+const NOTICE_T = [
+  () => {
+    const shop = pick(SHOPS), price = randInt(3, 9), time = pick(TIMES), day = pick(["Friday","Saturday","Sunday"]);
+    return {
+      passage: `${shop}: Hire a bike for ${price} dollars an hour. Bikes must be returned by ${time}. Reservations are required on ${day}.`,
+      facts: [
+        {actual: price, pool: [3,4,5,6,7,8,9], say: v => `Bikes cost ${v} dollars per hour.`},
+        {actual: time, pool: TIMES, say: v => `Bikes must be returned by ${v}.`},
+        {actual: day, pool: ["Friday","Saturday","Sunday"], say: v => `Reservations are required on ${v}.`},
+        {actual: shop, pool: SHOPS, say: v => `The shop is called ${v}.`}
+      ]
+    };
+  },
+  () => {
+    const gym = pick(GYMS), day = pick(WEEKDAYS), open = pick(["6 a.m.","7 a.m.","8 a.m."]),
+          access = pick(["for free","only with a paid ticket"]);
+    return {
+      passage: `${gym} is closed on ${day}. It opens at ${open} on other days. Members can use the swimming pool ${access}.`,
+      facts: [
+        {actual: day, pool: WEEKDAYS, say: v => `${gym} is closed on ${v}.`},
+        {actual: open, pool: ["6 a.m.","7 a.m.","8 a.m."], say: v => `The gym opens at ${v} on other days.`},
+        {actual: access, pool: ["for free","only with a paid ticket"], say: v => `Members can use the swimming pool ${v}.`},
+        {actual: gym, pool: GYMS, say: v => `The venue is called ${v}.`}
+      ]
+    };
+  },
+  () => {
+    const day = pick(WEEKDAYS), time = pick(TIMES), room = pick(ROOMS), lunch = Math.random() < 0.5;
+    return {
+      passage: `The team meeting will be held on ${day} at ${time} in ${room}. ${lunch ? "Lunch is provided for everyone." : "Participants should bring their own lunch."}`,
+      facts: [
+        {actual: day, pool: WEEKDAYS, say: v => `The meeting is on ${v}.`},
+        {actual: time, pool: TIMES, say: v => `The meeting starts at ${v}.`},
+        {actual: room, pool: ROOMS, say: v => `The meeting takes place in ${v}.`},
+        {actual: lunch, pool: [true, false], say: v => v ? "Lunch is provided." : "Participants must bring their own lunch."}
+      ]
+    };
+  },
+  () => {
+    const pct = pick([10,15,20,25]), item = pick(ITEMS), end = pick(WEEKDAYS), bag = pick(["free","for 1 dollar"]);
+    return {
+      passage: `Fresh Market Sale: Get ${pct}% off all ${item} until ${end}. Shopping bags are ${bag}.`,
+      facts: [
+        {actual: pct, pool: [10,15,20,25], say: v => `The discount is ${v}% off all ${item}.`},
+        {actual: item, pool: ITEMS, say: v => `The discount applies to ${v}.`},
+        {actual: end, pool: WEEKDAYS, say: v => `The sale ends on ${v}.`},
+        {actual: bag, pool: ["free","for 1 dollar"], say: v => `Shopping bags are ${v}.`}
+      ]
+    };
+  }
+];
+
+/* ===================== KHUÔN ĐỌC HIỂU ===================== */
+const READ_T = () => {
+  const name = pick(NAMES), craft = pick(CRAFTS), place = pick(PLACES),
+        yrs = pick([10,15,20,25,30,35,40]), year = pick([2021,2022,2023]),
+        pct = pick([20,30,40,50]), cities = pick([2,3,4]);
+  return {
+    passage: `${name} has made ${craft} in the village of ${place} for more than ${yrs} years. In ${year}, his sales fell by about ${pct} percent because cheap factory products became popular. Today he sells to buyers in ${cities} cities through a small online shop.`,
+    facts: [
+      {actual: yrs, pool: [10,15,20,25,30,35,40], say: v => `${name} has made ${craft} for more than ${v} years.`},
+      {actual: year, pool: [2021,2022,2023], say: v => `His sales started falling in ${v}.`},
+      {actual: pct, pool: [20,30,40,50], say: v => `His sales fell by about ${v} percent.`},
+      {actual: cities, pool: [2,3,4], say: v => `He sells to buyers in ${v} cities.`}
+    ]
+  };
+};
+
+/* ===================== NGÂN HÀNG GHÉP ĐÔI (39 cặp đã kiểm tra) ===================== */
+const MATCH_POOL = [
+  ["Thanks a lot for your help!", "You're welcome."],
+  ["Excuse me, where is the library?", "It's across the street."],
+  ["How much is this jacket?", "It costs fifty dollars."],
+  ["What time does the film start?", "At half past eight."],
+  ["Can I borrow your pen?", "Sure, here you are."],
+  ["Shall we meet at seven?", "Sounds good to me."],
+  ["I'm sorry I'm late.", "That's all right."],
+  ["Congratulations on your new job!", "Thank you so much."],
+  ["Would you mind opening the window?", "Not at all."],
+  ["How do you feel today?", "A bit better, thanks."],
+  ["Do you know where Anna lives?", "Yes, on Pine Road."],
+  ["Could you speak more slowly?", "Of course, I'll slow down."],
+  ["reluctant", "unwilling to do something"],
+  ["fragile", "easily broken or damaged"],
+  ["ambitious", "having a strong desire to succeed"],
+  ["generous", "willing to give or share"],
+  ["urgent", "needing immediate attention"],
+  ["rare", "not happening very often"],
+  ["crowded", "full of people"],
+  ["cheerful", "happy and positive"],
+  ["cautious", "careful to avoid danger"],
+  ["vast", "extremely large"],
+  ["eager", "very keen to do something"],
+  ["break the ice", "start a conversation in an awkward situation"],
+  ["hit the books", "study hard"],
+  ["under the weather", "feel slightly ill"],
+  ["a piece of cake", "something very easy"],
+  ["spill the beans", "reveal a secret"],
+  ["once in a blue moon", "very rarely"],
+  ["look after", "take care of"],
+  ["give up", "stop trying"],
+  ["put off", "postpone"],
+  ["turn down", "refuse"],
+  ["carry on", "continue"],
+  ["run out of", "have no more left"],
+  ["make a mistake", "do something wrong"],
+  ["take a break", "rest for a short time"],
+  ["keep a promise", "do what you said you would do"],
+  ["catch a cold", "start to have a cold"],
+  ["save money", "keep money for later use"]
+];
+
+/* ===================== KHUÔN ĐIỀN TỪ (dạng từ) ===================== */
+const FILL_POOL = [
+  {hint:"PRODUCE", ans:"production", tpl:"The ____ of {s} has increased this year.", subs:["rice","steel","solar panels","paper"]},
+  {hint:"BEAUTY", ans:"beautiful", tpl:"The village has many ____ {s} gardens.", subs:["flower","bamboo","tea"]},
+  {hint:"HELP", ans:"helpful", tpl:"The {s} staff were very ____ to every guest.", subs:["hotel","bank","library"]},
+  {hint:"CHILD", ans:"children", tpl:"Many ____ enjoy visiting the {s} on weekends.", subs:["aquarium","zoo","museum"]},
+  {hint:"RISE", ans:"risen", tpl:"The price of {s} has ____ sharply this month.", subs:["petrol","rice","vegetables"]},
+  {hint:"BUILD", ans:"built", tpl:"The workers ____ the new {s} last year.", subs:["bridge","school","market"]},
+  {hint:"EMPLOY", ans:"employed", tpl:"She has been ____ at the {s} since March.", subs:["hospital","bank","school"]},
+  {hint:"COMPLETE", ans:"completion", tpl:"The ____ of the {s} was delayed by heavy rain.", subs:["bridge","road","tunnel"]},
+  {hint:"DANGER", ans:"dangerous", tpl:"The road near the {s} is very ____.", subs:["river","mountain","bridge"]},
+  {hint:"SUCCEED", ans:"successful", tpl:"The {s} was ____ and attracted many visitors.", subs:["festival","project","campaign"]},
+  {hint:"ECONOMY", ans:"economic", tpl:"The government announced new ____ policies for the {s}.", subs:["region","province","city"]},
+  {hint:"CARE", ans:"carefully", tpl:"Please check the {s} ____ before you sign.", subs:["contract","invoice","report"]},
+  {hint:"DECIDE", ans:"decision", tpl:"The manager's ____ to {s} surprised the team.", subs:["close the office","move the factory","hire more staff"]},
+  {hint:"PERSUADE", ans:"persuasive", tpl:"She gave a ____ speech about the {s}.", subs:["new park","school budget","local market"]}
+];
+
+/* ===================== SINH ĐỀ ===================== */
+function makeItems(facts) {
+  return facts.map(f => {
+    const stated = Math.random() < 0.5 ? f.actual : pick(f.pool.filter(x => x !== f.actual));
+    return {text: f.say(stated), truth: stated === f.actual};
+  });
+}
+
+function buildMatch(pairs) {
+  const lefts = pairs.slice(0, 4);
+  const rights = shuffle([...lefts.map(p => p[1]), pairs[4][1]]);
+  return {
+    left: lefts.map(p => p[0]),
+    right: rights,
+    ans: lefts.map(p => rights.indexOf(p[1]))
+  };
 }
 
 function newAttempt() {
   clearInterval(tickId);
-  const ids = {tf: pickIds("tf"), mcq: pickIds("mcq"), match: pickIds("match"), fill: pickIds("fill")};
+  const tfSets = Array.from({length: 9}, () => {
+    const t = pick(NOTICE_T)();
+    return {passage: t.passage, items: makeItems(t.facts)};
+  });
+  const rt = READ_T();
+  const readSet = {passage: rt.passage, items: makeItems(rt.facts)};
+  const pool = shuffle(MATCH_POOL);
+  const matchSets = Array.from({length: 5}, (_, k) => buildMatch(pool.slice(k * 5, k * 5 + 5)));
+  const fillSets = shuffle(FILL_POOL).slice(0, 5).map(e => ({
+    hint: e.hint, ans: e.ans, q: e.tpl.replace("{s}", pick(e.subs))
+  }));
+
   A = {
-    ids,
     done: false,
-    tf: ids.tf.map(i => BANK.tf[i].items.map(() => null)),
-    read: READ.map(() => null),
-    mcq: ids.mcq.map(() => null),
-    match: ids.match.map(i => BANK.match[i].left.map(() => null)),
-    fill: ids.fill.map(() => "")
+    tf: tfSets,
+    read: readSet,
+    match: matchSets,
+    fill: fillSets,
+    aTf: tfSets.map(s => s.items.map(() => null)),
+    aRead: readSet.items.map(() => null),
+    aMatch: matchSets.map(m => m.left.map(() => null)),
+    aFill: fillSets.map(() => "")
   };
   $('result').hidden = true;
   $('submitBtn').disabled = false;
@@ -268,78 +270,74 @@ function newAttempt() {
   startTimer();
 }
 
+/* ===================== CHẤM THEO SỐ Ý ĐÚNG ===================== */
+const tfN = pi => A.tf[pi].items.filter((it, ii) => A.aTf[pi][ii] === it.truth).length;
+const readN = () => A.read.items.filter((it, i) => A.aRead[i] === it.truth).length;
+const matchN = mi => A.match[mi].ans.filter((a, li) => A.aMatch[mi][li] === a).length;
+const fillOK = fi => norm(A.aFill[fi]) === A.fill[fi].ans;
+
+const $ = id => document.getElementById(id);
+const LET = i => String.fromCharCode(65 + i);
+const lower = i => String.fromCharCode(97 + i);
+const norm = s => (s || "").trim().toLowerCase().replace(/\s+/g, " ");
+const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+let A = null;
+let tickId = null;
+
 /* ===================== RENDER ===================== */
 function renderTF() {
-  $('p1').innerHTML = A.ids.tf.map((bi, pi) => {
-    const p = BANK.tf[bi];
+  $('p1').innerHTML = A.tf.map((s, pi) => {
+    const n = A.done ? tfN(pi) : 0;
     return `<div class="card">
-      <div class="passage">${p.passage}</div>
-      ${p.items.map((it, ii) => {
-        const v = A.tf[pi][ii];
-        const ok = v === it[1];
+      <div class="passage">${s.passage}</div>
+      ${s.items.map((it, ii) => {
+        const v = A.aTf[pi][ii];
+        const ok = v === it.truth;
         const cls = A.done ? (ok ? "ok" : "bad") : "";
         const dis = A.done ? "disabled" : "";
         return `<div class="row ${cls}">
-          <span>${lower(ii)}. ${it[0]}</span>
+          <span>${lower(ii)}. ${it.text}</span>
           <span class="tf">
             <button data-act="tf" data-p="${pi}" data-i="${ii}" data-v="1" class="${v === true ? "sel" : ""}" ${dis}>Đúng</button>
             <button data-act="tf" data-p="${pi}" data-i="${ii}" data-v="0" class="${v === false ? "sel" : ""}" ${dis}>Sai</button>
           </span>
-          ${A.done && !ok ? `<span class="fix">Đáp án: ${it[1] ? "Đúng" : "Sai"}</span>` : ""}
+          ${A.done && !ok ? `<span class="fix">Đáp án: ${it.truth ? "Đúng" : "Sai"}</span>` : ""}
         </div>`;
       }).join("")}
-      ${A.done ? `<div class="exp">${p.exp}</div>` : ""}
+      ${A.done ? `<div class="score">Đúng ${n}/4 ý → ${SCALE[n]} điểm</div>` : ""}
     </div>`;
   }).join("");
 }
 
 function renderRead() {
-  $('pr').innerHTML = `<div class="card"><div class="passage">${READ_PASSAGE}</div></div>` +
-    READ.map((q, i) => {
-      const v = A.read[i];
-      const ok = v === q.a;
+  const n = A.done ? readN() : 0;
+  $('pr').innerHTML = `<div class="card"><div class="passage">${A.read.passage}</div>
+    ${A.read.items.map((it, i) => {
+      const v = A.aRead[i];
+      const ok = v === it.truth;
       const cls = A.done ? (ok ? "ok" : "bad") : "";
       const dis = A.done ? "disabled" : "";
-      const l1 = q.type === "yn" ? "Yes" : "True";
-      const l0 = q.type === "yn" ? "No" : "False";
-      return `<div class="card">
-        <div class="row ${cls}">
-          <span><b>${i + 1}.</b> ${q.stmt}</span>
-          <span class="tf">
-            <button data-act="rd" data-i="${i}" data-v="1" class="${v === true ? "sel" : ""}" ${dis}>${l1}</button>
-            <button data-act="rd" data-i="${i}" data-v="0" class="${v === false ? "sel" : ""}" ${dis}>${l0}</button>
-          </span>
-          ${A.done && !ok ? `<span class="fix">Đáp án: ${q.a ? l1 : l0}</span>` : ""}
-        </div>
-        ${A.done ? `<div class="exp">${q.exp}</div>` : ""}
+      return `<div class="row ${cls}">
+        <span><b>${i + 1}.</b> ${it.text}</span>
+        <span class="tf">
+          <button data-act="rd" data-i="${i}" data-v="1" class="${v === true ? "sel" : ""}" ${dis}>True</button>
+          <button data-act="rd" data-i="${i}" data-v="0" class="${v === false ? "sel" : ""}" ${dis}>False</button>
+        </span>
+        ${A.done && !ok ? `<span class="fix">Đáp án: ${it.truth ? "True" : "False"}</span>` : ""}
       </div>`;
-    }).join("");
-}
-
-function renderMCQ() {
-  $('p2').innerHTML = A.ids.mcq.map((bi, qi) => {
-    const q = BANK.mcq[bi];
-    const sel = A.mcq[qi];
-    return `<div class="card">
-      <p><b>Câu ${qi + 1}.</b> ${q.q.replace(/\n/g, "<br>")}</p>
-      ${q.opts.map((o, oi) => {
-        let cls = sel === oi ? "sel" : "";
-        if (A.done && oi === q.a) cls = "ok";
-        else if (A.done && sel === oi) cls = "bad";
-        return `<button class="opt ${cls}" data-act="mcq" data-q="${qi}" data-v="${oi}" ${A.done ? "disabled" : ""}>${LET(oi)}. ${o}</button>`;
-      }).join("")}
-      ${A.done ? `<div class="exp">${q.exp}</div>` : ""}
-    </div>`;
-  }).join("");
+    }).join("")}
+    ${A.done ? `<div class="score">Đúng ${n}/4 ý → ${SCALE[n]} điểm</div>` : ""}
+  </div>`;
 }
 
 function renderMatch() {
-  $('p3').innerHTML = A.ids.match.map((bi, mi) => {
-    const m = BANK.match[bi];
+  $('p3').innerHTML = A.match.map((m, mi) => {
+    const n = A.done ? matchN(mi) : 0;
     return `<div class="card">
-      <p><b>Bộ ${mi + 1}: ${m.title}</b></p>
+      <p><b>Bộ ${mi + 1}</b></p>
       ${m.left.map((l, li) => {
-        const sel = A.match[mi][li];
+        const sel = A.aMatch[mi][li];
         const ok = sel === m.ans[li];
         const cls = A.done ? (ok ? "ok" : "bad") : "";
         return `<div class="row ${cls}">
@@ -351,70 +349,59 @@ function renderMatch() {
           ${A.done && !ok ? `<span class="fix">Đáp án: ${LET(m.ans[li])}</span>` : ""}
         </div>`;
       }).join("")}
+      ${A.done ? `<div class="score">Đúng ${n}/4 cặp → ${SCALE[n]} điểm</div>` : ""}
     </div>`;
   }).join("");
-}
-
-function isFillOK(fi) {
-  const f = BANK.fill[A.ids.fill[fi]];
-  return f.ans.includes(norm(A.fill[fi]));
 }
 
 function renderFill() {
-  $('p4').innerHTML = A.ids.fill.map((bi, fi) => {
-    const f = BANK.fill[bi];
-    const ok = isFillOK(fi);
+  $('p4').innerHTML = A.fill.map((f, fi) => {
+    const ok = fillOK(fi);
     const cls = A.done ? (ok ? "ok" : "bad") : "";
     return `<div class="card">
       <p><b>Câu ${fi + 1}.</b> ${f.q} <span class="hint">(${f.hint})</span></p>
-      <input type="text" data-act="fill" data-f="${fi}" value="${esc(A.fill[fi])}" class="${cls}"
+      <input type="text" data-act="fill" data-f="${fi}" value="${esc(A.aFill[fi])}" class="${cls}"
         ${A.done ? "disabled" : ""} autocomplete="off" spellcheck="false">
-      ${A.done ? (ok ? "" : `<span class="fix"> Đáp án: ${f.ans[0]}</span>`) + `<div class="exp">${f.exp}</div>` : ""}
+      ${A.done ? (ok ? "" : `<span class="fix"> Đáp án: ${f.ans}</span>`) : ""}
     </div>`;
   }).join("");
 }
 
-function renderAll() { renderTF(); renderRead(); renderMCQ(); renderMatch(); renderFill(); }
+function renderAll() { renderTF(); renderRead(); renderMatch(); renderFill(); }
 
 /* ===================== TƯƠNG TÁC ===================== */
 document.addEventListener("click", e => {
   const b = e.target.closest("button[data-act]");
   if (!b || !A || A.done) return;
   if (b.dataset.act === "tf") {
-    A.tf[+b.dataset.p][+b.dataset.i] = b.dataset.v === "1";
+    A.aTf[+b.dataset.p][+b.dataset.i] = b.dataset.v === "1";
     b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
   } else if (b.dataset.act === "rd") {
-    A.read[+b.dataset.i] = b.dataset.v === "1";
+    A.aRead[+b.dataset.i] = b.dataset.v === "1";
     b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
-  } else if (b.dataset.act === "mcq") {
-    A.mcq[+b.dataset.q] = +b.dataset.v;
-    b.closest(".card").querySelectorAll(".opt").forEach(x => x.classList.toggle("sel", x === b));
   }
 });
 
 document.addEventListener("change", e => {
   const s = e.target;
   if (!A || A.done || s.dataset.act !== "match") return;
-  A.match[+s.dataset.m][+s.dataset.l] = s.value === "" ? null : +s.value;
+  A.aMatch[+s.dataset.m][+s.dataset.l] = s.value === "" ? null : +s.value;
 });
 
 document.addEventListener("input", e => {
   const t = e.target;
   if (!A || A.done || t.dataset.act !== "fill") return;
-  A.fill[+t.dataset.f] = t.value;
+  A.aFill[+t.dataset.f] = t.value;
 });
 
 /* ===================== CHẤM ĐIỂM ===================== */
 function score() {
-  const r = {tf: 0, read: 0, mcq: 0, match: 0, fill: 0};
-  A.ids.tf.forEach((bi, pi) => BANK.tf[bi].items.forEach((it, ii) => { if (A.tf[pi][ii] === it[1]) r.tf += PTS.tf; }));
-  READ.forEach((q, i) => { if (A.read[i] === q.a) r.read += PTS.read; });
-  A.ids.mcq.forEach((bi, qi) => { if (A.mcq[qi] === BANK.mcq[bi].a) r.mcq += PTS.mcq; });
-  A.ids.match.forEach((bi, mi) => BANK.match[bi].ans.forEach((a, li) => { if (A.match[mi][li] === a) r.match += PTS.match; }));
-  A.ids.fill.forEach((bi, fi) => { if (isFillOK(fi)) r.fill += PTS.fill; });
-  const round = x => Math.round(x * 100) / 100;
-  for (const k in r) r[k] = round(r[k]);
-  r.total = round(r.tf + r.read + r.mcq + r.match + r.fill);
+  const r = {tf: 0, read: 0, match: 0, fill: 0};
+  A.tf.forEach((_, pi) => { r.tf += SCALE[tfN(pi)]; });
+  r.read = SCALE[readN()];
+  A.match.forEach((_, mi) => { r.match += SCALE[matchN(mi)]; });
+  A.fill.forEach((_, fi) => { if (fillOK(fi)) r.fill += PTS_FILL; });
+  r.total = r.tf + r.read + r.match + r.fill;
   return r;
 }
 
@@ -423,14 +410,13 @@ function submit(auto) {
   if (!auto && !confirm("Nộp bài bây giờ? Sau khi nộp sẽ không sửa được.")) return;
   A.done = true;
   clearInterval(tickId);
-  lastIds = {tf: A.ids.tf.slice(), mcq: A.ids.mcq.slice(), match: A.ids.match.slice(), fill: A.ids.fill.slice()};
   const sc = score();
   renderAll();
   const r = $('result');
   r.hidden = false;
-  r.innerHTML = `<h2>Kết quả: ${sc.total} / 180</h2>
-    <p>Phần 1 (Đúng/Sai): ${sc.tf} / 45 · Phần 2 (Đọc hiểu): ${sc.read} / 30 · Phần 3 (Trắc nghiệm): ${sc.mcq} / 30 · Phần 4 (Ghép đôi): ${sc.match} / 30 · Phần 5 (Điền từ): ${sc.fill} / 45</p>
-    <p class="note">${auto ? "Hết giờ, bài đã được nộp tự động. " : ""}Đáp án và giải thích hiển thị ngay bên dưới từng câu.</p>
+  r.innerHTML = `<h2>Kết quả: ${sc.total} / 120</h2>
+    <p>Phần 1 (Đúng/Sai): ${sc.tf} / 54 · Phần 2 (Đọc hiểu): ${sc.read} / 6 · Phần 3 (Ghép đôi): ${sc.match} / 30 · Phần 4 (Điền từ): ${sc.fill} / 30</p>
+    <p class="note">${auto ? "Hết giờ, bài đã được nộp tự động. " : ""}Đáp án hiển thị ngay bên dưới từng câu.</p>
     <button id="newBtn" class="btn btn-main">Làm đề mới</button>`;
   $('newBtn').onclick = newAttempt;
   $('submitBtn').disabled = true;
