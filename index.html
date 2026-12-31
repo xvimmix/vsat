@@ -1,441 +1,206 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luyện thi V-SAT · Tiếng Anh</title>
-<style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--muted:#667085;--accent:#2563eb;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--line:#e2e8f0}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-header{position:sticky;top:0;background:#1e3a8a;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;z-index:10}
-header h1{font-size:18px;margin:0}
-#timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:8px;margin-right:8px}
-main{max-width:860px;margin:0 auto;padding:20px}
-section{margin-bottom:28px}
-section>h2{font-size:18px;border-bottom:2px solid var(--accent);padding-bottom:6px}
-.note{color:var(--muted);font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
-.passage{background:#f8fafc;border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;margin-bottom:10px;white-space:pre-line}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;flex-wrap:wrap;margin:2px 0}
-.btn{background:#fff;color:#1e3a8a;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
-.btn:disabled{opacity:.5;cursor:default}
-.btn-main{background:var(--accent);color:#fff;font-size:16px;padding:10px 18px;margin-top:8px}
-.tf button{min-width:64px;margin-left:6px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:15px}
-select,input[type=text]{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;max-width:100%}
-select{min-width:240px}
-input[type=text]{width:240px}
-.sel{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
-.ok{background:var(--okbg)!important;color:var(--ok)!important;border-color:var(--ok)!important}
-.bad{background:var(--badbg)!important;color:var(--bad)!important;border-color:var(--bad)!important}
-.fix{color:var(--ok);font-size:14px;font-weight:600}
-.exp{margin-top:10px;padding:10px;background:#fffbeb;border-radius:8px;font-size:14px}
-.hint{color:var(--muted);font-size:13px}
-.score{font-weight:700;color:var(--accent);margin-top:8px}
-@media (max-width:600px){.row{flex-direction:column;align-items:flex-start}select{min-width:0;width:100%}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chúc Mừng Năm Mới 2027 - 12A2</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at top, #1a1a40, #05050f);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    canvas#fireworks {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+    .card {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 40px 30px;
+      max-width: 720px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      border-radius: 20px;
+      backdrop-filter: blur(6px);
+      margin: 20px;
+    }
+    h1 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      color: #ffd700;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.85;
+      margin-bottom: 25px;
+    }
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 25px 0;
+    }
+    .countdown div {
+      background: rgba(255, 215, 0, 0.12);
+      border-radius: 12px;
+      padding: 12px 16px;
+      min-width: 75px;
+    }
+    .countdown span {
+      display: block;
+      font-size: 2rem;
+      font-weight: bold;
+      color: #ffd700;
+    }
+    .countdown small { font-size: 0.8rem; opacity: 0.8; }
+    #wish {
+      min-height: 80px;
+      font-size: 1.15rem;
+      line-height: 1.6;
+      font-style: italic;
+      margin: 20px 0;
+      transition: opacity 0.5s;
+    }
+    button {
+      padding: 12px 26px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #ffd700, #ff8c00);
+      color: #1a1a1a;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    button:hover { transform: scale(1.05); }
+    footer { margin-top: 25px; font-size: 0.9rem; opacity: 0.7; }
+  </style>
 </head>
 <body>
-<header>
-  <h1>Luyện thi V-SAT · Tiếng Anh (tối đa 120 điểm)</h1>
-  <div><span id="timer">60:00</span><button id="submitBtn" class="btn">Nộp bài</button></div>
-</header>
+  <canvas id="fireworks"></canvas>
 
-<main>
-  <div id="result" class="card" hidden></div>
+  <main class="card">
+    <h1>🎉 Chúc Mừng Năm Mới 2027 🎉</h1>
+    <p class="subtitle">Từ lớp 12A2 gửi đến nhau</p>
 
-  <section>
-    <h2>Phần 1: Đúng / Sai (9 thông báo × 4 ý · tối đa 54 điểm)</h2>
-    <p class="note">Chấm theo số ý đúng trong mỗi thông báo: 1 → 1, 2 → 2, 3 → 3, 4 → 6 điểm. Sai không trừ.</p>
-    <div id="p1"></div>
-  </section>
+    <div class="countdown">
+      <div><span id="days">--</span><small>Ngày</small></div>
+      <div><span id="hours">--</span><small>Giờ</small></div>
+      <div><span id="minutes">--</span><small>Phút</small></div>
+      <div><span id="seconds">--</span><small>Giây</small></div>
+    </div>
 
-  <section>
-    <h2>Phần 2: Đọc hiểu (4 ý · tối đa 6 điểm)</h2>
-    <p class="note">Đọc đoạn văn rồi chọn True/False cho từng ý. Chấm: 1 → 1, 2 → 2, 3 → 3, 4 → 6 điểm.</p>
-    <div id="pr"></div>
-  </section>
+    <p id="wish"></p>
+    <button id="nextWish">Lời chúc tiếp theo</button>
 
-  <section>
-    <h2>Phần 3: Ghép đôi (5 bộ × 4 cặp · tối đa 30 điểm)</h2>
-    <p class="note">Mỗi bộ có 4 vế trái và 5 vế phải (1 vế nhiễu). Chấm theo số cặp đúng: 1 → 1, 2 → 2, 3 → 3, 4 → 6 điểm.</p>
-    <div id="p3"></div>
-  </section>
+    <footer>Made with ❤ by 12A2</footer>
+  </main>
 
-  <section>
-    <h2>Phần 4: Điền từ (5 câu · tối đa 30 điểm)</h2>
-    <p class="note">Điền đúng dạng từ. Mỗi câu đúng được 6 điểm.</p>
-    <div id="p4"></div>
-  </section>
-</main>
+  <script>
+    // ----- Lời chúc: sửa tự do -----
+    const wishes = [
+      "Chúc cả lớp mình năm mới thật nhiều sức khỏe, học giỏi và luôn vui vẻ nha!",
+      "Chúc tụi mình đậu đại học đúng ngành mà mình mơ ước.",
+      "Năm mới cố lên nhé, tin vào bản thân và đừng bỏ cuộc giữa chừng.",
+      "Cảm ơn cả lớp đã cùng nhau đi qua năm học này. Năm mới vui nha mọi người!",
+      "Chúc cả lớp một năm mới đoàn kết, yêu thương và gặt hái thật nhiều thành công!"
+    ];
 
-<script>
-/* ===================== CẤU HÌNH ===================== */
-const SCALE = [0, 1, 2, 3, 6];   // số ý đúng → điểm
-const PTS_FILL = 6;
+    // ----- Lời chúc và chuyển lời -----
+    const wishEl = document.getElementById("wish");
+    let wishIndex = 0;
+    function showWish(i) {
+      wishEl.style.opacity = 0;
+      setTimeout(() => {
+        wishEl.textContent = wishes[i];
+        wishEl.style.opacity = 1;
+      }, 300);
+    }
+    document.getElementById("nextWish").addEventListener("click", () => {
+      wishIndex = (wishIndex + 1) % wishes.length;
+      showWish(wishIndex);
+    });
+    showWish(0);
 
-/* ===================== DỮ LIỆU NGUỒN ===================== */
-const WEEKDAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-const TIMES    = ["5 p.m.","6 p.m.","7 p.m.","8 p.m."];
-const ROOMS    = ["Room 3","Room 5","the main hall","the library"];
-const NAMES    = ["Hung","Minh","Tuan","Dung"];
-const CRAFTS   = ["bamboo baskets","clay pots","wooden toys","silk scarves"];
-const PLACES   = ["Tan Lap","Bat Trang","Dong Ky","Van Phuc"];
-const GYMS     = ["Riverside Gym","Lakeside Gym","Hilltop Gym"];
-const SHOPS    = ["Sunny Bike Rental","Green Bike Hire","City Cycle Shop"];
-const ITEMS    = ["vegetables","bread","coffee"];
+    // ----- Đếm ngược đến năm mới -----
+    function updateCountdown() {
+      const now = new Date();
+      const nextYear = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+      let diff = Math.max(0, nextYear - now);
 
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      const days = Math.floor(diff / 86400000);
+      diff %= 86400000;
+      const hours = Math.floor(diff / 3600000);
+      diff %= 3600000;
+      const minutes = Math.floor(diff / 60000);
+      diff %= 60000;
+      const seconds = Math.floor(diff / 1000);
 
-/* ===================== KHUÔN ĐÚNG/SAI (đáp án do code tính) ===================== */
-// Mỗi khuôn trả về đoạn thông báo và 4 "fact": giá trị thật, tập giá trị có thể, câu phát biểu theo giá trị.
-const NOTICE_T = [
-  () => {
-    const shop = pick(SHOPS), price = randInt(3, 9), time = pick(TIMES), day = pick(["Friday","Saturday","Sunday"]);
-    return {
-      passage: `${shop}: Hire a bike for ${price} dollars an hour. Bikes must be returned by ${time}. Reservations are required on ${day}.`,
-      facts: [
-        {actual: price, pool: [3,4,5,6,7,8,9], say: v => `Bikes cost ${v} dollars per hour.`},
-        {actual: time, pool: TIMES, say: v => `Bikes must be returned by ${v}.`},
-        {actual: day, pool: ["Friday","Saturday","Sunday"], say: v => `Reservations are required on ${v}.`},
-        {actual: shop, pool: SHOPS, say: v => `The shop is called ${v}.`}
-      ]
-    };
-  },
-  () => {
-    const gym = pick(GYMS), day = pick(WEEKDAYS), open = pick(["6 a.m.","7 a.m.","8 a.m."]),
-          access = pick(["for free","only with a paid ticket"]);
-    return {
-      passage: `${gym} is closed on ${day}. It opens at ${open} on other days. Members can use the swimming pool ${access}.`,
-      facts: [
-        {actual: day, pool: WEEKDAYS, say: v => `${gym} is closed on ${v}.`},
-        {actual: open, pool: ["6 a.m.","7 a.m.","8 a.m."], say: v => `The gym opens at ${v} on other days.`},
-        {actual: access, pool: ["for free","only with a paid ticket"], say: v => `Members can use the swimming pool ${v}.`},
-        {actual: gym, pool: GYMS, say: v => `The venue is called ${v}.`}
-      ]
-    };
-  },
-  () => {
-    const day = pick(WEEKDAYS), time = pick(TIMES), room = pick(ROOMS), lunch = Math.random() < 0.5;
-    return {
-      passage: `The team meeting will be held on ${day} at ${time} in ${room}. ${lunch ? "Lunch is provided for everyone." : "Participants should bring their own lunch."}`,
-      facts: [
-        {actual: day, pool: WEEKDAYS, say: v => `The meeting is on ${v}.`},
-        {actual: time, pool: TIMES, say: v => `The meeting starts at ${v}.`},
-        {actual: room, pool: ROOMS, say: v => `The meeting takes place in ${v}.`},
-        {actual: lunch, pool: [true, false], say: v => v ? "Lunch is provided." : "Participants must bring their own lunch."}
-      ]
-    };
-  },
-  () => {
-    const pct = pick([10,15,20,25]), item = pick(ITEMS), end = pick(WEEKDAYS), bag = pick(["free","for 1 dollar"]);
-    return {
-      passage: `Fresh Market Sale: Get ${pct}% off all ${item} until ${end}. Shopping bags are ${bag}.`,
-      facts: [
-        {actual: pct, pool: [10,15,20,25], say: v => `The discount is ${v}% off all ${item}.`},
-        {actual: item, pool: ITEMS, say: v => `The discount applies to ${v}.`},
-        {actual: end, pool: WEEKDAYS, say: v => `The sale ends on ${v}.`},
-        {actual: bag, pool: ["free","for 1 dollar"], say: v => `Shopping bags are ${v}.`}
-      ]
-    };
-  }
-];
+      document.getElementById("days").textContent = days;
+      document.getElementById("hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 
-/* ===================== KHUÔN ĐỌC HIỂU ===================== */
-const READ_T = () => {
-  const name = pick(NAMES), craft = pick(CRAFTS), place = pick(PLACES),
-        yrs = pick([10,15,20,25,30,35,40]), year = pick([2021,2022,2023]),
-        pct = pick([20,30,40,50]), cities = pick([2,3,4]);
-  return {
-    passage: `${name} has made ${craft} in the village of ${place} for more than ${yrs} years. In ${year}, his sales fell by about ${pct} percent because cheap factory products became popular. Today he sells to buyers in ${cities} cities through a small online shop.`,
-    facts: [
-      {actual: yrs, pool: [10,15,20,25,30,35,40], say: v => `${name} has made ${craft} for more than ${v} years.`},
-      {actual: year, pool: [2021,2022,2023], say: v => `His sales started falling in ${v}.`},
-      {actual: pct, pool: [20,30,40,50], say: v => `His sales fell by about ${v} percent.`},
-      {actual: cities, pool: [2,3,4], say: v => `He sells to buyers in ${v} cities.`}
-    ]
-  };
-};
+    // ----- Hiệu ứng pháo hoa -----
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
 
-/* ===================== NGÂN HÀNG GHÉP ĐÔI (39 cặp đã kiểm tra) ===================== */
-const MATCH_POOL = [
-  ["Thanks a lot for your help!", "You're welcome."],
-  ["Excuse me, where is the library?", "It's across the street."],
-  ["How much is this jacket?", "It costs fifty dollars."],
-  ["What time does the film start?", "At half past eight."],
-  ["Can I borrow your pen?", "Sure, here you are."],
-  ["Shall we meet at seven?", "Sounds good to me."],
-  ["I'm sorry I'm late.", "That's all right."],
-  ["Congratulations on your new job!", "Thank you so much."],
-  ["Would you mind opening the window?", "Not at all."],
-  ["How do you feel today?", "A bit better, thanks."],
-  ["Do you know where Anna lives?", "Yes, on Pine Road."],
-  ["Could you speak more slowly?", "Of course, I'll slow down."],
-  ["reluctant", "unwilling to do something"],
-  ["fragile", "easily broken or damaged"],
-  ["ambitious", "having a strong desire to succeed"],
-  ["generous", "willing to give or share"],
-  ["urgent", "needing immediate attention"],
-  ["rare", "not happening very often"],
-  ["crowded", "full of people"],
-  ["cheerful", "happy and positive"],
-  ["cautious", "careful to avoid danger"],
-  ["vast", "extremely large"],
-  ["eager", "very keen to do something"],
-  ["break the ice", "start a conversation in an awkward situation"],
-  ["hit the books", "study hard"],
-  ["under the weather", "feel slightly ill"],
-  ["a piece of cake", "something very easy"],
-  ["spill the beans", "reveal a secret"],
-  ["once in a blue moon", "very rarely"],
-  ["look after", "take care of"],
-  ["give up", "stop trying"],
-  ["put off", "postpone"],
-  ["turn down", "refuse"],
-  ["carry on", "continue"],
-  ["run out of", "have no more left"],
-  ["make a mistake", "do something wrong"],
-  ["take a break", "rest for a short time"],
-  ["keep a promise", "do what you said you would do"],
-  ["catch a cold", "start to have a cold"],
-  ["save money", "keep money for later use"]
-];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
 
-/* ===================== KHUÔN ĐIỀN TỪ (dạng từ) ===================== */
-const FILL_POOL = [
-  {hint:"PRODUCE", ans:"production", tpl:"The ____ of {s} has increased this year.", subs:["rice","steel","solar panels","paper"]},
-  {hint:"BEAUTY", ans:"beautiful", tpl:"The village has many ____ {s} gardens.", subs:["flower","bamboo","tea"]},
-  {hint:"HELP", ans:"helpful", tpl:"The {s} staff were very ____ to every guest.", subs:["hotel","bank","library"]},
-  {hint:"CHILD", ans:"children", tpl:"Many ____ enjoy visiting the {s} on weekends.", subs:["aquarium","zoo","museum"]},
-  {hint:"RISE", ans:"risen", tpl:"The price of {s} has ____ sharply this month.", subs:["petrol","rice","vegetables"]},
-  {hint:"BUILD", ans:"built", tpl:"The workers ____ the new {s} last year.", subs:["bridge","school","market"]},
-  {hint:"EMPLOY", ans:"employed", tpl:"She has been ____ at the {s} since March.", subs:["hospital","bank","school"]},
-  {hint:"COMPLETE", ans:"completion", tpl:"The ____ of the {s} was delayed by heavy rain.", subs:["bridge","road","tunnel"]},
-  {hint:"DANGER", ans:"dangerous", tpl:"The road near the {s} is very ____.", subs:["river","mountain","bridge"]},
-  {hint:"SUCCEED", ans:"successful", tpl:"The {s} was ____ and attracted many visitors.", subs:["festival","project","campaign"]},
-  {hint:"ECONOMY", ans:"economic", tpl:"The government announced new ____ policies for the {s}.", subs:["region","province","city"]},
-  {hint:"CARE", ans:"carefully", tpl:"Please check the {s} ____ before you sign.", subs:["contract","invoice","report"]},
-  {hint:"DECIDE", ans:"decision", tpl:"The manager's ____ to {s} surprised the team.", subs:["close the office","move the factory","hire more staff"]},
-  {hint:"PERSUADE", ans:"persuasive", tpl:"She gave a ____ speech about the {s}.", subs:["new park","school budget","local market"]}
-];
+    function launch() {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height * 0.5;
+      const hue = Math.floor(Math.random() * 360);
+      for (let i = 0; i < 60; i++) {
+        const angle = (Math.PI * 2 * i) / 60;
+        const speed = Math.random() * 4 + 1;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 100,
+          hue
+        });
+      }
+    }
 
-/* ===================== SINH ĐỀ ===================== */
-function makeItems(facts) {
-  return facts.map(f => {
-    const stated = Math.random() < 0.5 ? f.actual : pick(f.pool.filter(x => x !== f.actual));
-    return {text: f.say(stated), truth: stated === f.actual};
-  });
-}
+    function animate() {
+      ctx.fillStyle = "rgba(5, 5, 15, 0.25)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-function buildMatch(pairs) {
-  const lefts = pairs.slice(0, 4);
-  const rights = shuffle([...lefts.map(p => p[1]), pairs[4][1]]);
-  return {
-    left: lefts.map(p => p[0]),
-    right: rights,
-    ans: lefts.map(p => rights.indexOf(p[1]))
-  };
-}
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.life--;
+        ctx.fillStyle = `hsla(${p.hue}, 100%, 60%, ${p.life / 100})`;
+        ctx.fillRect(p.x, p.y, 2, 2);
+      });
+      particles = particles.filter(p => p.life > 0);
 
-function newAttempt() {
-  clearInterval(tickId);
-  const tfSets = Array.from({length: 9}, () => {
-    const t = pick(NOTICE_T)();
-    return {passage: t.passage, items: makeItems(t.facts)};
-  });
-  const rt = READ_T();
-  const readSet = {passage: rt.passage, items: makeItems(rt.facts)};
-  const pool = shuffle(MATCH_POOL);
-  const matchSets = Array.from({length: 5}, (_, k) => buildMatch(pool.slice(k * 5, k * 5 + 5)));
-  const fillSets = shuffle(FILL_POOL).slice(0, 5).map(e => ({
-    hint: e.hint, ans: e.ans, q: e.tpl.replace("{s}", pick(e.subs))
-  }));
-
-  A = {
-    done: false,
-    tf: tfSets,
-    read: readSet,
-    match: matchSets,
-    fill: fillSets,
-    aTf: tfSets.map(s => s.items.map(() => null)),
-    aRead: readSet.items.map(() => null),
-    aMatch: matchSets.map(m => m.left.map(() => null)),
-    aFill: fillSets.map(() => "")
-  };
-  $('result').hidden = true;
-  $('submitBtn').disabled = false;
-  renderAll();
-  startTimer();
-}
-
-/* ===================== CHẤM THEO SỐ Ý ĐÚNG ===================== */
-const tfN = pi => A.tf[pi].items.filter((it, ii) => A.aTf[pi][ii] === it.truth).length;
-const readN = () => A.read.items.filter((it, i) => A.aRead[i] === it.truth).length;
-const matchN = mi => A.match[mi].ans.filter((a, li) => A.aMatch[mi][li] === a).length;
-const fillOK = fi => norm(A.aFill[fi]) === A.fill[fi].ans;
-
-const $ = id => document.getElementById(id);
-const LET = i => String.fromCharCode(65 + i);
-const lower = i => String.fromCharCode(97 + i);
-const norm = s => (s || "").trim().toLowerCase().replace(/\s+/g, " ");
-const esc = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-
-let A = null;
-let tickId = null;
-
-/* ===================== RENDER ===================== */
-function renderTF() {
-  $('p1').innerHTML = A.tf.map((s, pi) => {
-    const n = A.done ? tfN(pi) : 0;
-    return `<div class="card">
-      <div class="passage">${s.passage}</div>
-      ${s.items.map((it, ii) => {
-        const v = A.aTf[pi][ii];
-        const ok = v === it.truth;
-        const cls = A.done ? (ok ? "ok" : "bad") : "";
-        const dis = A.done ? "disabled" : "";
-        return `<div class="row ${cls}">
-          <span>${lower(ii)}. ${it.text}</span>
-          <span class="tf">
-            <button data-act="tf" data-p="${pi}" data-i="${ii}" data-v="1" class="${v === true ? "sel" : ""}" ${dis}>Đúng</button>
-            <button data-act="tf" data-p="${pi}" data-i="${ii}" data-v="0" class="${v === false ? "sel" : ""}" ${dis}>Sai</button>
-          </span>
-          ${A.done && !ok ? `<span class="fix">Đáp án: ${it.truth ? "Đúng" : "Sai"}</span>` : ""}
-        </div>`;
-      }).join("")}
-      ${A.done ? `<div class="score">Đúng ${n}/4 ý → ${SCALE[n]} điểm</div>` : ""}
-    </div>`;
-  }).join("");
-}
-
-function renderRead() {
-  const n = A.done ? readN() : 0;
-  $('pr').innerHTML = `<div class="card"><div class="passage">${A.read.passage}</div>
-    ${A.read.items.map((it, i) => {
-      const v = A.aRead[i];
-      const ok = v === it.truth;
-      const cls = A.done ? (ok ? "ok" : "bad") : "";
-      const dis = A.done ? "disabled" : "";
-      return `<div class="row ${cls}">
-        <span><b>${i + 1}.</b> ${it.text}</span>
-        <span class="tf">
-          <button data-act="rd" data-i="${i}" data-v="1" class="${v === true ? "sel" : ""}" ${dis}>True</button>
-          <button data-act="rd" data-i="${i}" data-v="0" class="${v === false ? "sel" : ""}" ${dis}>False</button>
-        </span>
-        ${A.done && !ok ? `<span class="fix">Đáp án: ${it.truth ? "True" : "False"}</span>` : ""}
-      </div>`;
-    }).join("")}
-    ${A.done ? `<div class="score">Đúng ${n}/4 ý → ${SCALE[n]} điểm</div>` : ""}
-  </div>`;
-}
-
-function renderMatch() {
-  $('p3').innerHTML = A.match.map((m, mi) => {
-    const n = A.done ? matchN(mi) : 0;
-    return `<div class="card">
-      <p><b>Bộ ${mi + 1}</b></p>
-      ${m.left.map((l, li) => {
-        const sel = A.aMatch[mi][li];
-        const ok = sel === m.ans[li];
-        const cls = A.done ? (ok ? "ok" : "bad") : "";
-        return `<div class="row ${cls}">
-          <span>${li + 1}. ${l}</span>
-          <select data-act="match" data-m="${mi}" data-l="${li}" ${A.done ? "disabled" : ""}>
-            <option value="">-- chọn --</option>
-            ${m.right.map((r, ri) => `<option value="${ri}" ${sel === ri ? "selected" : ""}>${LET(ri)}. ${r}</option>`).join("")}
-          </select>
-          ${A.done && !ok ? `<span class="fix">Đáp án: ${LET(m.ans[li])}</span>` : ""}
-        </div>`;
-      }).join("")}
-      ${A.done ? `<div class="score">Đúng ${n}/4 cặp → ${SCALE[n]} điểm</div>` : ""}
-    </div>`;
-  }).join("");
-}
-
-function renderFill() {
-  $('p4').innerHTML = A.fill.map((f, fi) => {
-    const ok = fillOK(fi);
-    const cls = A.done ? (ok ? "ok" : "bad") : "";
-    return `<div class="card">
-      <p><b>Câu ${fi + 1}.</b> ${f.q} <span class="hint">(${f.hint})</span></p>
-      <input type="text" data-act="fill" data-f="${fi}" value="${esc(A.aFill[fi])}" class="${cls}"
-        ${A.done ? "disabled" : ""} autocomplete="off" spellcheck="false">
-      ${A.done ? (ok ? "" : `<span class="fix"> Đáp án: ${f.ans}</span>`) : ""}
-    </div>`;
-  }).join("");
-}
-
-function renderAll() { renderTF(); renderRead(); renderMatch(); renderFill(); }
-
-/* ===================== TƯƠNG TÁC ===================== */
-document.addEventListener("click", e => {
-  const b = e.target.closest("button[data-act]");
-  if (!b || !A || A.done) return;
-  if (b.dataset.act === "tf") {
-    A.aTf[+b.dataset.p][+b.dataset.i] = b.dataset.v === "1";
-    b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
-  } else if (b.dataset.act === "rd") {
-    A.aRead[+b.dataset.i] = b.dataset.v === "1";
-    b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
-  }
-});
-
-document.addEventListener("change", e => {
-  const s = e.target;
-  if (!A || A.done || s.dataset.act !== "match") return;
-  A.aMatch[+s.dataset.m][+s.dataset.l] = s.value === "" ? null : +s.value;
-});
-
-document.addEventListener("input", e => {
-  const t = e.target;
-  if (!A || A.done || t.dataset.act !== "fill") return;
-  A.aFill[+t.dataset.f] = t.value;
-});
-
-/* ===================== CHẤM ĐIỂM ===================== */
-function score() {
-  const r = {tf: 0, read: 0, match: 0, fill: 0};
-  A.tf.forEach((_, pi) => { r.tf += SCALE[tfN(pi)]; });
-  r.read = SCALE[readN()];
-  A.match.forEach((_, mi) => { r.match += SCALE[matchN(mi)]; });
-  A.fill.forEach((_, fi) => { if (fillOK(fi)) r.fill += PTS_FILL; });
-  r.total = r.tf + r.read + r.match + r.fill;
-  return r;
-}
-
-function submit(auto) {
-  if (!A || A.done) return;
-  if (!auto && !confirm("Nộp bài bây giờ? Sau khi nộp sẽ không sửa được.")) return;
-  A.done = true;
-  clearInterval(tickId);
-  const sc = score();
-  renderAll();
-  const r = $('result');
-  r.hidden = false;
-  r.innerHTML = `<h2>Kết quả: ${sc.total} / 120</h2>
-    <p>Phần 1 (Đúng/Sai): ${sc.tf} / 54 · Phần 2 (Đọc hiểu): ${sc.read} / 6 · Phần 3 (Ghép đôi): ${sc.match} / 30 · Phần 4 (Điền từ): ${sc.fill} / 30</p>
-    <p class="note">${auto ? "Hết giờ, bài đã được nộp tự động. " : ""}Đáp án hiển thị ngay bên dưới từng câu.</p>
-    <button id="newBtn" class="btn btn-main">Làm đề mới</button>`;
-  $('newBtn').onclick = newAttempt;
-  $('submitBtn').disabled = true;
-  r.scrollIntoView({behavior: "smooth"});
-}
-
-/* ===================== ĐỒNG HỒ 60 PHÚT ===================== */
-function startTimer() {
-  const END = Date.now() + 60 * 60 * 1000;
-  tickId = setInterval(() => {
-    const left = Math.max(0, END - Date.now());
-    const m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
-    $('timer').textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    if (left === 0) submit(true);
-  }, 500);
-}
-
-$('submitBtn').onclick = () => submit(false);
-newAttempt();
-</script>
+      requestAnimationFrame(animate);
+    }
+    setInterval(launch, 900);
+    animate();
+  </script>
 </body>
 </html>
