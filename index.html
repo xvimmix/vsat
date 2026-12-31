@@ -1,206 +1,340 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chúc Mừng Năm Mới 2027 - 12A2</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      font-family: "Segoe UI", Arial, sans-serif;
-      background: radial-gradient(circle at top, #1a1a40, #05050f);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    canvas#fireworks {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-    }
-    .card {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-      padding: 40px 30px;
-      max-width: 720px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 215, 0, 0.4);
-      border-radius: 20px;
-      backdrop-filter: blur(6px);
-      margin: 20px;
-    }
-    h1 {
-      font-size: clamp(2rem, 6vw, 3.2rem);
-      color: #ffd700;
-      text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
-      margin-bottom: 10px;
-    }
-    .subtitle {
-      font-size: 1.1rem;
-      opacity: 0.85;
-      margin-bottom: 25px;
-    }
-    .countdown {
-      display: flex;
-      justify-content: center;
-      gap: 15px;
-      margin: 25px 0;
-    }
-    .countdown div {
-      background: rgba(255, 215, 0, 0.12);
-      border-radius: 12px;
-      padding: 12px 16px;
-      min-width: 75px;
-    }
-    .countdown span {
-      display: block;
-      font-size: 2rem;
-      font-weight: bold;
-      color: #ffd700;
-    }
-    .countdown small { font-size: 0.8rem; opacity: 0.8; }
-    #wish {
-      min-height: 80px;
-      font-size: 1.15rem;
-      line-height: 1.6;
-      font-style: italic;
-      margin: 20px 0;
-      transition: opacity 0.5s;
-    }
-    button {
-      padding: 12px 26px;
-      font-size: 1rem;
-      border: none;
-      border-radius: 30px;
-      background: linear-gradient(135deg, #ffd700, #ff8c00);
-      color: #1a1a1a;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.2s;
-    }
-    button:hover { transform: scale(1.05); }
-    footer { margin-top: 25px; font-size: 0.9rem; opacity: 0.7; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chúc Mừng Năm Mới 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;700&family=Be+Vietnam+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #7a0c12;
+    --red-deep: #3d0609;
+    --gold: #e9b96a;
+    --gold-soft: #f6d99a;
+    --cream: #fdf3dc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    color: var(--cream);
+    background: radial-gradient(ellipse at 50% 0%, #a3181e 0%, var(--red) 40%, var(--red-deep) 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    cursor: pointer;
+  }
+
+  canvas#fx {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .petal {
+    position: fixed;
+    top: -40px;
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle at 30% 30%, #ffd9e2, #f08aa0);
+    border-radius: 0 80% 0 80%;
+    opacity: 0.85;
+    animation: fall linear infinite;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  @keyframes fall {
+    to { transform: translate3d(var(--dx), 110vh, 0) rotate(720deg); }
+  }
+
+  main {
+    position: relative;
+    z-index: 2;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 64px 22px 90px;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-family: 'Noto Serif Display', serif;
+    font-weight: 700;
+    font-size: clamp(2.6rem, 8vw, 5.6rem);
+    line-height: 1.05;
+    color: var(--gold-soft);
+    text-shadow: 0 0 34px rgba(233, 185, 106, 0.45);
+  }
+
+  .year {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: clamp(1.05rem, 3vw, 1.4rem);
+    letter-spacing: 0.22em;
+    color: var(--gold);
+  }
+
+  .lede {
+    max-width: 560px;
+    margin: 26px auto 0;
+    font-weight: 300;
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: rgba(253, 243, 220, 0.88);
+  }
+
+  .countdown {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 42px 0 10px;
+    flex-wrap: wrap;
+  }
+
+  .countdown div {
+    min-width: 84px;
+    padding: 14px 10px 10px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(233, 185, 106, 0.35);
+    border-radius: 14px;
+    backdrop-filter: blur(4px);
+  }
+
+  .countdown strong {
+    display: block;
+    font-family: 'Noto Serif Display', serif;
+    font-size: 2rem;
+    color: var(--gold-soft);
+  }
+
+  .countdown span {
+    font-size: 0.82rem;
+    color: rgba(253, 243, 220, 0.7);
+  }
+
+  .wishes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+    margin-top: 64px;
+    text-align: left;
+  }
+
+  .wish {
+    position: relative;
+    padding: 30px 28px 28px;
+    background: linear-gradient(160deg, rgba(255, 240, 210, 0.12), rgba(255, 240, 210, 0.03));
+    border-radius: 6px 26px 6px 26px;
+    border: 1px solid rgba(233, 185, 106, 0.28);
+    transition: transform 0.35s ease, border-color 0.35s ease;
+  }
+
+  .wish:hover {
+    transform: translateY(-6px) rotate(-0.4deg);
+    border-color: var(--gold);
+  }
+
+  .wish .glyph {
+    font-family: 'Noto Serif Display', serif;
+    font-size: 2.4rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .wish h2 {
+    margin-top: 16px;
+    font-family: 'Noto Serif Display', serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    color: var(--gold-soft);
+  }
+
+  .wish p {
+    margin-top: 10px;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: rgba(253, 243, 220, 0.9);
+  }
+
+  .closing {
+    margin-top: 80px;
+    font-family: 'Noto Serif Display', serif;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: var(--gold-soft);
+    line-height: 1.5;
+  }
+
+  .hint {
+    margin-top: 26px;
+    font-size: 0.9rem;
+    color: rgba(253, 243, 220, 0.55);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .petal { display: none; }
+    .wish { transition: none; }
+  }
+</style>
 </head>
 <body>
-  <canvas id="fireworks"></canvas>
 
-  <main class="card">
-    <h1>🎉 Chúc Mừng Năm Mới 2027 🎉</h1>
-    <p class="subtitle">Từ lớp 12A2 gửi đến nhau</p>
+<canvas id="fx"></canvas>
 
-    <div class="countdown">
-      <div><span id="days">--</span><small>Ngày</small></div>
-      <div><span id="hours">--</span><small>Giờ</small></div>
-      <div><span id="minutes">--</span><small>Phút</small></div>
-      <div><span id="seconds">--</span><small>Giây</small></div>
+<main>
+  <section class="hero">
+    <h1>Chúc Mừng Năm Mới</h1>
+    <div class="year">NĂM ĐINH MÙI · 2027</div>
+    <p class="lede">
+      Một năm mới đã gõ cửa. Mong những điều tốt đẹp nhất sẽ theo bạn suốt chặng đường phía trước,
+      và mỗi ngày đều mang đến một niềm vui nhỏ.
+    </p>
+
+    <div class="countdown" id="countdown">
+      <div><strong id="d">00</strong><span>ngày</span></div>
+      <div><strong id="h">00</strong><span>giờ</span></div>
+      <div><strong id="m">00</strong><span>phút</span></div>
+      <div><strong id="s">00</strong><span>giây</span></div>
     </div>
+  </section>
 
-    <p id="wish"></p>
-    <button id="nextWish">Lời chúc tiếp theo</button>
+  <section class="wishes">
+    <article class="wish">
+      <div class="glyph">壽</div>
+      <h2>Sức khỏe</h2>
+      <p>Thân tâm an lạc, mỗi sáng thức dậy đều thấy nhẹ nhàng và tràn đầy năng lượng.</p>
+    </article>
 
-    <footer>Made with ❤ by 12A2</footer>
-  </main>
+    <article class="wish">
+      <div class="glyph">財</div>
+      <h2>Tài lộc</h2>
+      <p>Tiền vào như nước, phúc đến như mây, gia đạo ấm êm và tài lộc dồi dào.</p>
+    </article>
 
-  <script>
-    // ----- Lời chúc: sửa tự do -----
-    const wishes = [
-      "Chúc cả lớp mình năm mới thật nhiều sức khỏe, học giỏi và luôn vui vẻ nha!",
-      "Chúc tụi mình đậu đại học đúng ngành mà mình mơ ước.",
-      "Năm mới cố lên nhé, tin vào bản thân và đừng bỏ cuộc giữa chừng.",
-      "Cảm ơn cả lớp đã cùng nhau đi qua năm học này. Năm mới vui nha mọi người!",
-      "Chúc cả lớp một năm mới đoàn kết, yêu thương và gặt hái thật nhiều thành công!"
-    ];
+    <article class="wish">
+      <div class="glyph">學</div>
+      <h2>Học tập</h2>
+      <p>Trí tuệ sáng suốt, kết quả như mong ước, và mỗi ngày đều thấy mình tiến bộ hơn.</p>
+    </article>
 
-    // ----- Lời chúc và chuyển lời -----
-    const wishEl = document.getElementById("wish");
-    let wishIndex = 0;
-    function showWish(i) {
-      wishEl.style.opacity = 0;
-      setTimeout(() => {
-        wishEl.textContent = wishes[i];
-        wishEl.style.opacity = 1;
-      }, 300);
+    <article class="wish">
+      <div class="glyph">業</div>
+      <h2>Công việc</h2>
+      <p>Sự nghiệp thăng tiến, việc thuận lợi, mọi dự án đều gặt hái được thành công.</p>
+    </article>
+  </section>
+
+  <p class="closing">
+    Chúc bạn và gia đình một năm mới an khang, thịnh vượng, vạn sự như ý!
+  </p>
+
+  <p class="hint">Nhấn vào bất kỳ đâu để bắn pháo hoa</p>
+</main>
+
+<script>
+  // ---------- Falling petals ----------
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduceMotion) {
+    for (let i = 0; i < 26; i++) {
+      const p = document.createElement('span');
+      p.className = 'petal';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.animationDuration = (9 + Math.random() * 10) + 's';
+      p.style.animationDelay = (-Math.random() * 15) + 's';
+      p.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+      p.style.transform = 'scale(' + (0.6 + Math.random() * 0.8) + ')';
+      document.body.appendChild(p);
     }
-    document.getElementById("nextWish").addEventListener("click", () => {
-      wishIndex = (wishIndex + 1) % wishes.length;
-      showWish(wishIndex);
-    });
-    showWish(0);
+  }
 
-    // ----- Đếm ngược đến năm mới -----
-    function updateCountdown() {
-      const now = new Date();
-      const nextYear = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
-      let diff = Math.max(0, nextYear - now);
+  // ---------- Countdown to 01/01/2027 ----------
+  const target = new Date(2027, 0, 1, 0, 0, 0);
+  const pad = n => String(n).padStart(2, '0');
 
-      const days = Math.floor(diff / 86400000);
-      diff %= 86400000;
-      const hours = Math.floor(diff / 3600000);
-      diff %= 3600000;
-      const minutes = Math.floor(diff / 60000);
-      diff %= 60000;
-      const seconds = Math.floor(diff / 1000);
-
-      document.getElementById("days").textContent = days;
-      document.getElementById("hours").textContent = String(hours).padStart(2, "0");
-      document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
-      document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+  function tick() {
+    const diff = target - new Date();
+    if (diff <= 0) {
+      document.getElementById('countdown').innerHTML =
+        '<div style="min-width:auto;padding:16px 26px"><strong style="font-size:1.6rem">Năm mới đã đến!</strong></div>';
+      return;
     }
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
+    const total = Math.floor(diff / 1000);
+    document.getElementById('d').textContent = pad(Math.floor(total / 86400));
+    document.getElementById('h').textContent = pad(Math.floor((total % 86400) / 3600));
+    document.getElementById('m').textContent = pad(Math.floor((total % 3600) / 60));
+    document.getElementById('s').textContent = pad(total % 60);
+  }
+  tick();
+  setInterval(tick, 1000);
 
-    // ----- Hiệu ứng pháo hoa -----
-    const canvas = document.getElementById("fireworks");
-    const ctx = canvas.getContext("2d");
-    let particles = [];
+  // ---------- Fireworks ----------
+  const canvas = document.getElementById('fx');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  const colors = ['#f6d99a', '#e9b96a', '#ffd9e2', '#ff7a85', '#ffffff', '#ffe066'];
 
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resize);
-    resize();
+  function resize() {
+    canvas.width = window.innerWidth * devicePixelRatio;
+    canvas.height = window.innerHeight * devicePixelRatio;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
 
-    function launch() {
-      const x = Math.random() * canvas.width;
-      const y = Math.random() * canvas.height * 0.5;
-      const hue = Math.floor(Math.random() * 360);
-      for (let i = 0; i < 60; i++) {
-        const angle = (Math.PI * 2 * i) / 60;
-        const speed = Math.random() * 4 + 1;
-        particles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 100,
-          hue
-        });
-      }
-    }
-
-    function animate() {
-      ctx.fillStyle = "rgba(5, 5, 15, 0.25)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      particles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.03;
-        p.life--;
-        ctx.fillStyle = `hsla(${p.hue}, 100%, 60%, ${p.life / 100})`;
-        ctx.fillRect(p.x, p.y, 2, 2);
+  function burst(x, y) {
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const count = 46;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+      const speed = 2 + Math.random() * 4;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.012,
+        color
       });
-      particles = particles.filter(p => p.life > 0);
-
-      requestAnimationFrame(animate);
     }
-    setInterval(launch, 900);
-    animate();
-  </script>
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    particles = particles.filter(p => p.life > 0);
+    for (const p of particles) {
+      p.vx *= 0.98;
+      p.vy = p.vy * 0.98 + 0.05;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  document.addEventListener('click', e => burst(e.clientX, e.clientY));
+
+  if (!reduceMotion) {
+    setInterval(() => {
+      burst(
+        window.innerWidth * (0.15 + Math.random() * 0.7),
+        window.innerHeight * (0.15 + Math.random() * 0.4)
+      );
+    }, 2200);
+  }
+</script>
 </body>
 </html>
